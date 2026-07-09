@@ -93,7 +93,11 @@ bopping/
 ### Setup
 
 ```bash
+<<<<<<< HEAD
 git clone https://github.com/youruser/bopping
+=======
+git clone https://github.com/wvwh/bopping
+>>>>>>> 93bd599ac7f751624981fab2bb69fc54f5944fc0
 cd bopping
 
 # Install dependencies
