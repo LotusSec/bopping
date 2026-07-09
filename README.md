@@ -1,4 +1,4 @@
-# 🐯 BOPPING — OSINT & Network Intelligence Panel
+# 🏴‍☠️ | BOPPING — OSINT & Network Intelligence Panel
 
 ```
   ██████   ██████  ██████  ██████  ██ ███    ██  ██████  
@@ -122,7 +122,7 @@ python main.py
 Edit `configs/config.py` and fill in:
 
 | Key                     | Where to get it                              |
-|-------------------------|----------------------------------------------|
+|-------------------------¦----------------------------------------------|
 | `YOUR_HIBP_KEY`         | https://haveibeenpwned.com/API/Key           |
 | `YOUR_KEY` (Hunter.io)  | https://hunter.io/api-keys                   |
 | `YOUR_KEY` (AbstractAPI)| https://app.abstractapi.com/api/phone-validation |
