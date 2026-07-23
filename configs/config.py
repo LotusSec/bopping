@@ -209,6 +209,14 @@ DARKWEB_LINKS: dict[str, list[dict]] = {
             "name": "Torch",
             "url": "http://xmh57jrknzkhv6y3ls3ubitzfqnkrwxhopf5aygthi7d6rplyvk3noyd.onion",
         },
+        {
+            "name": "Haystack",
+            "url": "http://haystakvxad7wbk5.onion",
+        },
+        {
+            "name": "Not Evil",
+            "url": "http://hss3uro2hsxfogfq.onion",
+        },
     ],
     "Privacy Tools": [
         {
@@ -240,6 +248,10 @@ DARKWEB_LINKS: dict[str, list[dict]] = {
             "url": "http://sdolvtfhatvsysc6l34d65ymdwxcujausv7k5jk4cy5ttzhjoi6fzvyd.onion",
         },
         {"name": "Exploit DB Mirror", "url": "http://expyuzz4wqqyqhjn.onion"},
+        {
+            "name": "Have I Been Pwned (referência clearnet)",
+            "url": "https://haveibeenpwned.com",
+        },
     ],
 }
 
