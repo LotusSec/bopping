@@ -99,17 +99,82 @@ def roblox_place() -> None:
         return
 
     place = data[0] if isinstance(data, list) else data
+
+    # visits/maxPlayers não vêm do endpoint de place details —
+    # é preciso uma segunda chamada usando o universeId
+    visits, max_players = "?", "?"
+    universe_id = place.get("universeId")
+    if universe_id:
+        g = http_client.get(f"https://games.roblox.com/v1/games?universeIds={universe_id}")
+        if g and g.status_code == 200:
+            games_data = g.json().get("data", [])
+            if games_data:
+                visits = games_data[0].get("visits", "?")
+                max_players = games_data[0].get("maxPlayers", "?")
+
     print()
-    ui.print_result("Place ID",         str(place.get("placeId", "?")))
-    ui.print_result("Name",             place.get("name", "?"))
-    ui.print_result("Description",      (place.get("description") or "None")[:80])
-    ui.print_result("Universe ID",      str(place.get("universeId", "?")))
-    ui.print_result("Visits",           str(place.get("visits", "?")))
-    ui.print_result("Max Players",      str(place.get("maxPlayers", "?")))
-    ui.print_result("URL",              place.get("url", "?"))
-    ui.print_result("Builder",          place.get("builder", "?"))
+    ui.print_result("Place ID",    str(place.get("placeId", "?")))
+    ui.print_result("Name",        place.get("name", "?"))
+    ui.print_result("Description", (place.get("description") or "None")[:80])
+    ui.print_result("Universe ID", str(universe_id or "?"))
+    ui.print_result("Visits",      str(visits))
+    ui.print_result("Max Players", str(max_players))
+    ui.print_result("URL",         place.get("url", "?"))
+    ui.print_result("Builder",     place.get("builder", "?"))
 
     logger.log("ROBLOX_PLACE", f"place_id={place_id}")
+    ui.pause()
+
+
+# ──────────────────────────────────────────────
+#  ROBLOX FRIENDS LOOKUP
+# ──────────────────────────────────────────────
+def _resolve_user_id(username: str):
+    """Resolve a Roblox username to a user ID using the current API."""
+    r = http_client.post(
+        "https://users.roblox.com/v1/usernames/users",
+        json={"usernames": [username], "excludeBannedUsers": False},
+    )
+    if not r or r.status_code != 200:
+        return None
+    data = r.json().get("data", [])
+    if not data:
+        return None
+    return data[0].get("id")
+
+
+def roblox_friends() -> None:
+    ui.section_title("Roblox Friends Lookup")
+    query = ui.ask("Enter Roblox username or user ID")
+    if not query:
+        ui.print_error("No input provided.")
+        ui.pause()
+        return
+
+    user_id = query if query.isdigit() else _resolve_user_id(query)
+    if not user_id:
+        ui.print_error("Could not resolve user.")
+        ui.pause()
+        return
+
+    r = http_client.get(f"https://friends.roblox.com/v1/users/{user_id}/friends")
+    if not r or r.status_code != 200:
+        ui.print_error("Failed to fetch friends list.")
+        ui.pause()
+        return
+
+    friends = r.json().get("data", [])
+    print()
+    ui.print_info(f"Found {len(friends)} friend(s):")
+    print()
+    for f in friends[:25]:
+        name = f.get("name", "?")
+        fid = f.get("id", "?")
+        print(f"  {ui.C.CYAN if hasattr(ui, 'C') else ''}{name} (ID: {fid})")
+    if len(friends) > 25:
+        ui.print_info(f"... and {len(friends) - 25} more.")
+
+    logger.log("ROBLOX_FRIENDS", f"user_id={user_id} count={len(friends)}")
     ui.pause()
 
 
