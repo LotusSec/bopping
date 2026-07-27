@@ -3,6 +3,8 @@ BOPPING — Roblox OSINT
 roblox_user, roblox_place, roblox_friends, roblox_avatar
 """
 
+import re
+
 from configs.config import (
     ROBLOX_USER_API, ROBLOX_GAMES_API, ROBLOX_AVATAR_API,
     ROBLOX_FRIENDS_API, ROBLOX_PLACE_API
@@ -78,11 +80,40 @@ def roblox_user() -> None:
 #  ROBLOX PLACE INFO
 # ──────────────────────────────────────────────
 
+def _extract_place_id(raw: str) -> str | None:
+    """Extract a place ID from a raw ID string or a full roblox.com URL.
+
+    Aceita:
+      - ID puro:                 920587237
+      - Link padrão:              https://www.roblox.com/games/920587237/Adopt-Me
+      - Link com locale:          https://www.roblox.com/pt/games/920587237/Adopt-Me
+      - Link mobile/sem protocolo: roblox.com/games/920587237
+    """
+    if not raw:
+        return None
+    raw = raw.strip()
+
+    if raw.isdigit():
+        return raw
+
+    match = re.search(r"/games/(\d+)", raw)
+    if match:
+        return match.group(1)
+
+    # fallback: qualquer sequência de dígitos longa na string
+    match = re.search(r"(\d{5,})", raw)
+    if match:
+        return match.group(1)
+
+    return None
+
+
 def roblox_place() -> None:
     ui.section_title("Roblox Place Info")
-    place_id = ui.ask("Enter Roblox place ID")
-    if not place_id or not place_id.isdigit():
-        ui.print_error("Invalid place ID.")
+    raw = ui.ask("Enter Roblox place ID or place link")
+    place_id = _extract_place_id(raw)
+    if not place_id:
+        ui.print_error("Invalid place ID or link.")
         ui.pause()
         return
 
@@ -113,68 +144,16 @@ def roblox_place() -> None:
                 max_players = games_data[0].get("maxPlayers", "?")
 
     print()
-    ui.print_result("Place ID",    str(place.get("placeId", "?")))
+    ui.print_result("Place ID",    str(place.get("placeId", place_id)))
     ui.print_result("Name",        place.get("name", "?"))
     ui.print_result("Description", (place.get("description") or "None")[:80])
     ui.print_result("Universe ID", str(universe_id or "?"))
     ui.print_result("Visits",      str(visits))
     ui.print_result("Max Players", str(max_players))
-    ui.print_result("URL",         place.get("url", "?"))
+    ui.print_result("URL",         place.get("url", f"https://www.roblox.com/games/{place_id}"))
     ui.print_result("Builder",     place.get("builder", "?"))
 
     logger.log("ROBLOX_PLACE", f"place_id={place_id}")
-    ui.pause()
-
-
-# ──────────────────────────────────────────────
-#  ROBLOX FRIENDS LOOKUP
-# ──────────────────────────────────────────────
-def _resolve_user_id(username: str):
-    """Resolve a Roblox username to a user ID using the current API."""
-    r = http_client.post(
-        "https://users.roblox.com/v1/usernames/users",
-        json={"usernames": [username], "excludeBannedUsers": False},
-    )
-    if not r or r.status_code != 200:
-        return None
-    data = r.json().get("data", [])
-    if not data:
-        return None
-    return data[0].get("id")
-
-
-def roblox_friends() -> None:
-    ui.section_title("Roblox Friends Lookup")
-    query = ui.ask("Enter Roblox username or user ID")
-    if not query:
-        ui.print_error("No input provided.")
-        ui.pause()
-        return
-
-    user_id = query if query.isdigit() else _resolve_user_id(query)
-    if not user_id:
-        ui.print_error("Could not resolve user.")
-        ui.pause()
-        return
-
-    r = http_client.get(f"https://friends.roblox.com/v1/users/{user_id}/friends")
-    if not r or r.status_code != 200:
-        ui.print_error("Failed to fetch friends list.")
-        ui.pause()
-        return
-
-    friends = r.json().get("data", [])
-    print()
-    ui.print_info(f"Found {len(friends)} friend(s):")
-    print()
-    for f in friends[:25]:
-        name = f.get("name", "?")
-        fid = f.get("id", "?")
-        print(f"  {ui.C.CYAN if hasattr(ui, 'C') else ''}{name} (ID: {fid})")
-    if len(friends) > 25:
-        ui.print_info(f"... and {len(friends) - 25} more.")
-
-    logger.log("ROBLOX_FRIENDS", f"user_id={user_id} count={len(friends)}")
     ui.pause()
 
 
