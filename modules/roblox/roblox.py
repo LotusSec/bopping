@@ -82,7 +82,7 @@ def roblox_user() -> None:
 
 def _extract_place_id(raw: str) -> str | None:
     """Extract a place ID from a raw ID string or a full roblox.com URL.
-
+ 
     Aceita:
       - ID puro:                 920587237
       - Link padrão:              https://www.roblox.com/games/920587237/Adopt-Me
@@ -92,22 +92,22 @@ def _extract_place_id(raw: str) -> str | None:
     if not raw:
         return None
     raw = raw.strip()
-
+ 
     if raw.isdigit():
         return raw
-
+ 
     match = re.search(r"/games/(\d+)", raw)
     if match:
         return match.group(1)
-
+ 
     # fallback: qualquer sequência de dígitos longa na string
     match = re.search(r"(\d{5,})", raw)
     if match:
         return match.group(1)
-
+ 
     return None
-
-
+ 
+ 
 def roblox_place() -> None:
     ui.section_title("Roblox Place Info")
     raw = ui.ask("Enter Roblox place ID or place link")
@@ -116,23 +116,25 @@ def roblox_place() -> None:
         ui.print_error("Invalid place ID or link.")
         ui.pause()
         return
-
+ 
     r = http_client.get(ROBLOX_PLACE_API.format(place_id))
     if not r or r.status_code != 200:
         ui.print_error("Failed to fetch place data.")
+        if r is not None:
+            ui.print_error(f"DEBUG status={r.status_code} body={r.text[:200]}")
+        else:
+            ui.print_error("DEBUG: request returned None (check ROBLOX_PLACE_API / network / http_client)")
         ui.pause()
         return
-
+ 
     data = r.json()
     if not data:
         ui.print_error("No data returned for this place ID.")
         ui.pause()
         return
-
+ 
     place = data[0] if isinstance(data, list) else data
 
-    # visits/maxPlayers não vêm do endpoint de place details —
-    # é preciso uma segunda chamada usando o universeId
     visits, max_players = "?", "?"
     universe_id = place.get("universeId")
     if universe_id:
@@ -142,7 +144,7 @@ def roblox_place() -> None:
             if games_data:
                 visits = games_data[0].get("visits", "?")
                 max_players = games_data[0].get("maxPlayers", "?")
-
+ 
     print()
     ui.print_result("Place ID",    str(place.get("placeId", place_id)))
     ui.print_result("Name",        place.get("name", "?"))
@@ -152,7 +154,7 @@ def roblox_place() -> None:
     ui.print_result("Max Players", str(max_players))
     ui.print_result("URL",         place.get("url", f"https://www.roblox.com/games/{place_id}"))
     ui.print_result("Builder",     place.get("builder", "?"))
-
+ 
     logger.log("ROBLOX_PLACE", f"place_id={place_id}")
     ui.pause()
 
