@@ -82,9 +82,9 @@ def roblox_user() -> None:
 
 def _extract_place_id(raw: str) -> str | None:
     """Extract a place ID from a raw ID string or a full roblox.com URL.
- 
+
     Aceita:
-      - ID puro:                 920587237
+      - ID puro:                  920587237
       - Link padrão:              https://www.roblox.com/games/920587237/Adopt-Me
       - Link com locale:          https://www.roblox.com/pt/games/920587237/Adopt-Me
       - Link mobile/sem protocolo: roblox.com/games/920587237
@@ -92,22 +92,37 @@ def _extract_place_id(raw: str) -> str | None:
     if not raw:
         return None
     raw = raw.strip()
- 
+
     if raw.isdigit():
         return raw
- 
+
     match = re.search(r"/games/(\d+)", raw)
     if match:
         return match.group(1)
- 
+
     # fallback: qualquer sequência de dígitos longa na string
     match = re.search(r"(\d{5,})", raw)
     if match:
         return match.group(1)
- 
+
     return None
- 
- 
+
+
+def _fetch_universe_stats(universe_id) -> tuple:
+    """Busca visits e maxPlayers a partir do universeId.
+    Retorna (visits, max_players) como strings, ou ('?', '?')."""
+    if not universe_id:
+        return "?", "?"
+    g = http_client.get(ROBLOX_GAMES_API.format(universe_id))
+    if not g or g.status_code != 200:
+        return "?", "?"
+    games_data = g.json().get("data", [])
+    if not games_data:
+        return "?", "?"
+    entry = games_data[0]
+    return str(entry.get("visits", "?")), str(entry.get("maxPlayers", "?"))
+
+
 def roblox_place() -> None:
     ui.section_title("Roblox Place Info")
     raw = ui.ask("Enter Roblox place ID or place link")
@@ -116,35 +131,43 @@ def roblox_place() -> None:
         ui.print_error("Invalid place ID or link.")
         ui.pause()
         return
- 
+
     r = http_client.get(ROBLOX_PLACE_API.format(place_id))
     if not r or r.status_code != 200:
         ui.print_error("Failed to fetch place data.")
         if r is not None:
-            ui.print_error(f"DEBUG status={r.status_code} body={r.text[:200]}")
+            ui.print_error(f"status={r.status_code}")
         else:
-            ui.print_error("DEBUG: request returned None (check ROBLOX_PLACE_API / network / http_client)")
+            ui.print_error("Request returned None (network/http_client).")
         ui.pause()
         return
- 
-    data = r.json()
-    if not data:
-        ui.print_error("No data returned for this place ID.")
-        ui.pause()
-        return
- 
-    place = data[0] if isinstance(data, list) else data
 
-    visits, max_players = "?", "?"
+    try:
+        data = r.json()
+    except ValueError:
+        ui.print_error("Invalid JSON response from Roblox.")
+        ui.pause()
+        return
+
+    # O endpoint multiget-place-details retorna uma LISTA.
+    # Lista vazia = place privado, deletado ou ID inválido.
+    if isinstance(data, list):
+        if not data:
+            ui.print_error("No data returned for this place ID "
+                           "(private, deleted, or invalid).")
+            ui.pause()
+            return
+        place = data[0]
+    elif isinstance(data, dict):
+        place = data
+    else:
+        ui.print_error("Unexpected response format.")
+        ui.pause()
+        return
+
     universe_id = place.get("universeId")
-    if universe_id:
-        g = http_client.get(f"https://games.roblox.com/v1/games?universeIds={universe_id}")
-        if g and g.status_code == 200:
-            games_data = g.json().get("data", [])
-            if games_data:
-                visits = games_data[0].get("visits", "?")
-                max_players = games_data[0].get("maxPlayers", "?")
- 
+    visits, max_players = _fetch_universe_stats(universe_id)
+
     print()
     ui.print_result("Place ID",    str(place.get("placeId", place_id)))
     ui.print_result("Name",        place.get("name", "?"))
@@ -154,7 +177,7 @@ def roblox_place() -> None:
     ui.print_result("Max Players", str(max_players))
     ui.print_result("URL",         place.get("url", f"https://www.roblox.com/games/{place_id}"))
     ui.print_result("Builder",     place.get("builder", "?"))
- 
+
     logger.log("ROBLOX_PLACE", f"place_id={place_id}")
     ui.pause()
 
