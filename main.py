@@ -79,6 +79,14 @@ def main() -> None:
             _help()
             continue
 
+        if choice.lower() in ("a", "left", "<-", "l"):
+            ui.navigate_menu(-1)
+            continue
+
+        if choice.lower() in ("d", "right", "->", "r"):
+            ui.navigate_menu(1)
+            continue
+
         # ── Numeric option lookup ──────────────────────────────────────
         padded = choice.zfill(2)
         module_key = OPTION_MAP.get(padded)

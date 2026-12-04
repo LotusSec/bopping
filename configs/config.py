@@ -9,7 +9,7 @@ All settings, endpoints, and site lists used across modules
 VERSION = "1.0.0"
 TOOL_NAME = "BOPPING"
 AUTHOR = "Bopping Team"
-GITHUB = "github.com/wvwh/bopping"
+GITHUB = "github.com/custodio-osint/bopping"
 
 TIMEOUT = 10  # seconds for HTTP requests
 MAX_THREADS = 20  # parallel workers

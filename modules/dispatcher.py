@@ -9,6 +9,23 @@ from modules.osint.number_info       import run  as number_info
 from modules.osint.ip_lookup         import run  as ip_lookup
 from modules.osint.dox_assistant     import run  as dox_assistant
 from modules.osint.social_deep_scan  import run  as social_deep_scan
+from modules.osint.discord_osint import (
+    discord_snowflake,
+    discord_invite,
+    discord_widget,
+    discord_timestamp,
+)
+from modules.osint.social_osint import (
+    tiktok_profile,
+    tiktok_video,
+    twitter_profile,
+    tweet_lookup,
+)
+from modules.osint.phone_osint import (
+    phone_details,
+    phone_public_search,
+    phone_validation_api,
+)
 
 from modules.network.sql_scanner     import run  as sql_scanner
 from modules.network.xss_scanner     import run  as xss_scanner
@@ -71,4 +88,17 @@ DISPATCH: dict[str, callable] = {
     "roblox_place":      roblox_place,
     "roblox_friends":    roblox_friends,
     "roblox_avatar":     roblox_avatar,
+
+    "discord_snowflake":  discord_snowflake,
+    "discord_invite":     discord_invite,
+    "discord_widget":     discord_widget,
+    "discord_timestamp":  discord_timestamp,
+
+    "tiktok_profile":     tiktok_profile,
+    "tiktok_video":       tiktok_video,
+    "twitter_profile":    twitter_profile,
+    "tweet_lookup":       tweet_lookup,
+    "phone_details":      phone_details,
+    "phone_public_search": phone_public_search,
+    "phone_validation_api": phone_validation_api,
 }

@@ -147,6 +147,25 @@ MENU: dict[str, list[tuple[str, str]]] = {
         ("25", "Roblox Friends Lookup"),
         ("26", "Roblox Avatar Grab"),
     ],
+    "DISCORD OSINT": [
+        ("27", "Discord Snowflake ID"),
+        ("28", "Discord Invite Lookup"),
+        ("29", "Discord Widget Lookup"),
+        ("30", "Discord ID Timestamp"),
+    ],
+    "TIKTOK OSINT": [
+        ("31", "TikTok Profile Lookup"),
+        ("32", "TikTok Video Lookup"),
+    ],
+    "TWITTER/X OSINT": [
+        ("33", "X Profile Lookup"),
+        ("34", "Tweet Lookup"),
+    ],
+    "PHONE OSINT": [
+        ("35", "Phone Details"),
+        ("36", "Phone Public Search"),
+        ("37", "Phone Validation API"),
+    ],
 }
 
 # Maps option number string → module function key
@@ -177,6 +196,17 @@ OPTION_MAP: dict[str, str] = {
     "24": "roblox_place",
     "25": "roblox_friends",
     "26": "roblox_avatar",
+    "27": "discord_snowflake",
+    "28": "discord_invite",
+    "29": "discord_widget",
+    "30": "discord_timestamp",
+    "31": "tiktok_profile",
+    "32": "tiktok_video",
+    "33": "twitter_profile",
+    "34": "tweet_lookup",
+    "35": "phone_details",
+    "36": "phone_public_search",
+    "37": "phone_validation_api",
 }
 
 _CATEGORY_COLORS = {
@@ -185,53 +215,71 @@ _CATEGORY_COLORS = {
     "UTILITIES": C.MAGENTA,
     "DISCORD WEBHOOK": C.YELLOW,
     "ROBLOX OSINT": C.GREEN,
+    "DISCORD OSINT": C.CYAN,
+    "TIKTOK OSINT": C.MAGENTA,
+    "TWITTER/X OSINT": C.CYAN,
+    "PHONE OSINT": C.GREEN,
 }
+
+MENU_PAGE = 0
+
+
+def navigate_menu(direction: int) -> None:
+    """Move the menu sideways by one page."""
+    global MENU_PAGE
+    total_pages = max(1, (len(MENU) + 2) // 3)
+    MENU_PAGE = (MENU_PAGE + direction) % total_pages
 
 
 def print_menu() -> None:
-    """Render the multi-column category menu."""
+    """Render a sideways-paginated, multi-column category menu."""
     categories = list(MENU.items())
     col_width = 32
     cols = 3
-    rows_per = [categories[i : i + cols] for i in range(0, len(categories), cols)]
+    total_pages = max(1, (len(categories) + cols - 1) // cols)
+    global MENU_PAGE
+    MENU_PAGE %= total_pages
 
-    for row in rows_per:
-        # Category headers
-        header_line = ""
-        for cat, _ in row:
+    start = MENU_PAGE * cols
+    row = categories[start:start + cols]
+
+    header_line = ""
+    for cat, _ in row:
+        color = _CATEGORY_COLORS.get(cat, C.WHITE)
+        label = f"  {color}{C.BOLD}┌─ {cat}{C.RESET}"
+        import re
+
+        clean = re.sub(r"\033\[[0-9;]*m", "", label)
+        header_line += label + " " * max(col_width - len(clean), 2)
+    print(header_line)
+
+    max_items = max(len(items) for _, items in row)
+    for i in range(max_items):
+        item_line = ""
+        for cat, items in row:
             color = _CATEGORY_COLORS.get(cat, C.WHITE)
-            label = f"  {color}{C.BOLD}┌─ {cat}{C.RESET}"
+            if i < len(items):
+                num, label = items[i]
+                entry = f"  {C.GRAY}│{C.RESET}  {color}[{num}]{C.RESET} {C.WHITE}{label}{C.RESET}"
+            else:
+                entry = ""
             import re
 
-            clean = re.sub(r"\033\[[0-9;]*m", "", label)
-            header_line += label + " " * max(col_width - len(clean), 2)
-        print(header_line)
-
-        # Items — zip to max depth
-        max_items = max(len(items) for _, items in row)
-        for i in range(max_items):
-            item_line = ""
-            for cat, items in row:
-                color = _CATEGORY_COLORS.get(cat, C.WHITE)
-                if i < len(items):
-                    num, label = items[i]
-                    entry = f"  {C.GRAY}│{C.RESET}  {color}[{num}]{C.RESET} {C.WHITE}{label}{C.RESET}"
-                else:
-                    entry = ""
-                import re
-
-                clean = re.sub(r"\033\[[0-9;]*m", "", entry)
-                item_line += entry + " " * max(col_width - len(clean), 2)
-            print(item_line)
-        print()
+            clean = re.sub(r"\033\[[0-9;]*m", "", entry)
+            item_line += entry + " " * max(col_width - len(clean), 2)
+        print(item_line)
+    print()
 
 
 def print_footer() -> None:
+    total_pages = max(1, (len(MENU) + 2) // 3)
     separator()
     print(
         f"  {C.GRAY}[00]{C.RESET} {C.WHITE}Exit{C.RESET}"
         f"   {C.GRAY}[99]{C.RESET} {C.WHITE}About{C.RESET}"
         f"   {C.GRAY}[?]{C.RESET}  {C.WHITE}Help{C.RESET}"
+        f"   {C.GRAY}[A/D]{C.RESET} {C.WHITE}Sections ← →{C.RESET}"
+        f"   {C.DARK_RED}Page {MENU_PAGE + 1}/{total_pages}{C.RESET}"
     )
     print()
 
