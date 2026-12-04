@@ -1,4 +1,4 @@
-# 🐯 BOPPING — OSINT & Network Intelligence Panel
+# 🏴‍☠️ | BOPPING — OSINT & Network Intelligence Panel
 
 ```
   ██████   ██████  ██████  ██████  ██ ███    ██  ██████  
@@ -93,11 +93,7 @@ bopping/
 ### Setup
 
 ```bash
-<<<<<<< HEAD
-git clone https://github.com/youruser/bopping
-=======
 git clone https://github.com/custodio-osint/bopping
->>>>>>> 93bd599ac7f751624981fab2bb69fc54f5944fc0
 cd bopping
 
 # Install dependencies
@@ -122,7 +118,7 @@ python main.py
 Edit `configs/config.py` and fill in:
 
 | Key                     | Where to get it                              |
-|-------------------------|----------------------------------------------|
+|-------------------------¦----------------------------------------------|
 | `YOUR_HIBP_KEY`         | https://haveibeenpwned.com/API/Key           |
 | `YOUR_KEY` (Hunter.io)  | https://hunter.io/api-keys                   |
 | `YOUR_KEY` (AbstractAPI)| https://app.abstractapi.com/api/phone-validation |
