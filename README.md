@@ -93,7 +93,7 @@ bopping/
 ### Setup
 
 ```bash
-git clone https://github.com/KodioSec/bopping
+git clone https://github.com/LotusSec/bopping
 cd bopping
 
 # Install dependencies

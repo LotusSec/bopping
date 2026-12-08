@@ -8,8 +8,8 @@ All settings, endpoints, and site lists used across modules
 # ──────────────────────────────────────────────
 VERSION = "1.0.0"
 TOOL_NAME = "BOPPING"
-AUTHOR = "KodioSec"
-GITHUB = "github.com/KodioSec/bopping"
+AUTHOR = "LotusSec"
+GITHUB = "github.com/LotusSec/bopping"
 
 TIMEOUT = 10  # seconds for HTTP requests
 MAX_THREADS = 20  # parallel workers
